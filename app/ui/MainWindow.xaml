@@ -1,0 +1,949 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="FrameLab"
+        Width="1320" Height="860"
+        MinWidth="1024" MinHeight="640"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None"
+        Background="{StaticResource BgBrush}"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        FontFamily="Segoe UI Variable Text, Segoe UI">
+
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="0" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False"/>
+    </shell:WindowChrome.WindowChrome>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="44"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- ===================== Title bar ===================== -->
+        <Grid x:Name="TitleBar" Grid.Row="0" Background="#090C11">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Orientation="Horizontal" Margin="18,0,0,0" VerticalAlignment="Center">
+                <Border Width="26" Height="26" CornerRadius="8" Background="{StaticResource LogoBrush}">
+                    <TextBlock Text="F" FontFamily="Segoe UI Variable Display, Segoe UI" FontWeight="Bold" FontSize="15" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <TextBlock Text="FrameLab" FontFamily="Segoe UI Variable Display, Segoe UI" FontWeight="SemiBold" FontSize="13" Foreground="{StaticResource TextBrush}" VerticalAlignment="Center" Margin="9,0,0,0"/>
+                <Border Background="#1A1733" BorderBrush="#3B2F6E" BorderThickness="1" CornerRadius="6" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="PRO" FontSize="9" FontWeight="Bold" Foreground="#A78BFA"/>
+                </Border>
+            </StackPanel>
+
+            <Grid x:Name="TitleDrag" Grid.Column="1" Background="Transparent"/>
+
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="0,0,8,0" VerticalAlignment="Center">
+                <Button x:Name="BtnMin" Style="{StaticResource FL.IconButton}" Content="&#xE921;" ToolTip="Riduci"/>
+                <Button x:Name="BtnMax" Style="{StaticResource FL.IconButton}" Content="&#xE922;" ToolTip="Massimizza"/>
+                <Button x:Name="BtnClose" Style="{StaticResource FL.CloseButton}" Content="&#xE8BB;" ToolTip="Chiudi"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- ===================== Main ===================== -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="236"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Sidebar -->
+            <Border Grid.Column="0" Background="#0B0F15" BorderBrush="{StaticResource BorderSoftBrush}" BorderThickness="0,1,1,0">
+                <Grid Margin="14,8,14,14">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel>
+                        <TextBlock Text="NAVIGAZIONE" Style="{StaticResource FL.Tiny}" FontWeight="SemiBold" Margin="12,4,0,8"/>
+                        <RadioButton x:Name="NavDashboard" Style="{StaticResource FL.Nav}" Content="Dashboard" Tag="&#xE80F;" GroupName="Nav" IsChecked="True"/>
+                        <RadioButton x:Name="NavOptimize" Style="{StaticResource FL.Nav}" Content="Ottimizza" Tag="&#xE768;" GroupName="Nav"/>
+                        <RadioButton x:Name="NavTweaks" Style="{StaticResource FL.Nav}" Content="Tweak" Tag="&#xE713;" GroupName="Nav"/>
+                        <RadioButton x:Name="NavCleanup" Style="{StaticResource FL.Nav}" Content="Pulizia" Tag="&#xE74D;" GroupName="Nav"/>
+                        <RadioButton x:Name="NavRestore" Style="{StaticResource FL.Nav}" Content="Ripristino" Tag="&#xE7A7;" GroupName="Nav"/>
+                        <RadioButton x:Name="NavInfo" Style="{StaticResource FL.Nav}" Content="Info" Tag="&#xE946;" GroupName="Nav"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="2">
+                        <Border Style="{StaticResource FL.SoftCard}" Padding="14" Margin="0,0,0,10">
+                            <StackPanel>
+                                <Grid>
+                                    <TextBlock Text="Stato sistema" Style="{StaticResource FL.Tiny}" FontWeight="SemiBold"/>
+                                    <Border x:Name="SidebarModeBadge" HorizontalAlignment="Right" CornerRadius="20" Padding="7,2" Background="#1A2230">
+                                        <TextBlock x:Name="SidebarModeText" Text="DEMO" FontSize="9.5" FontWeight="Bold" Foreground="{StaticResource WarningBrush}"/>
+                                    </Border>
+                                </Grid>
+                                <TextBlock x:Name="SidebarHealth" Text="--" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="24" FontWeight="SemiBold" Margin="0,6,0,0"/>
+                                <ProgressBar x:Name="SidebarHealthBar" Style="{StaticResource FL.Progress}" Maximum="100" Value="0" Margin="0,4,0,6"/>
+                                <TextBlock x:Name="SidebarHealthText" Text="Analisi in corso" Style="{StaticResource FL.Tiny}" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+                        <Button x:Name="BtnSidebarReport" Style="{StaticResource FL.GhostButton}" Content="Esporta report" Margin="0,0,0,10"/>
+                        <TextBlock x:Name="SidebarVersion" Text="FrameLab 2.0.0" Style="{StaticResource FL.Tiny}" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Content -->
+            <Grid Grid.Column="1" Background="{StaticResource BgBrush}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- Header -->
+                <Grid Margin="28,18,28,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock x:Name="PageTitle" Style="{StaticResource FL.H1}" Text="Dashboard"/>
+                            <Border x:Name="HeaderModeBadge" CornerRadius="20" Padding="8,3" Margin="12,7,0,0" Background="#1A2230">
+                                <TextBlock x:Name="HeaderModeText" Text="DEMO" FontSize="9.5" FontWeight="Bold" Foreground="{StaticResource WarningBrush}"/>
+                            </Border>
+                        </StackPanel>
+                        <TextBlock x:Name="PageSubtitle" Style="{StaticResource FL.Muted}" Text="Panoramica del sistema e opportunita di ottimizzazione." Margin="0,3,0,0"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border Style="{StaticResource FL.SoftCard}" Padding="12,7" Margin="0,0,8,0">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE823;" Style="{StaticResource FL.Icon}" FontSize="12"/>
+                                <TextBlock x:Name="HeaderClock" Style="{StaticResource FL.Tiny}" Margin="6,0,0,0" VerticalAlignment="Center" Text="--:--"/>
+                            </StackPanel>
+                        </Border>
+                        <Button x:Name="BtnScan" Style="{StaticResource FL.GhostButton}" Content="Rianalizza" Margin="0,0,8,0"/>
+                        <Button x:Name="BtnReport" Style="{StaticResource FL.PrimaryButton}" Content="Report"/>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Demo banner -->
+                <Border x:Name="DemoBanner" Grid.Row="1" Margin="28,0,28,10" Background="#1A1733" BorderBrush="#3B2F6E" BorderThickness="1" CornerRadius="10" Padding="12,8" Visibility="Collapsed">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="&#xE7BA;" Style="{StaticResource FL.Icon}" FontSize="13" Foreground="#A78BFA"/>
+                        <StackPanel Grid.Column="1" Margin="9,0,12,0" VerticalAlignment="Center">
+                            <TextBlock x:Name="DemoTitle" Text="Modalita DEMO: sola lettura" FontSize="12" FontWeight="SemiBold" Foreground="#C4B5FD"/>
+                            <TextBlock x:Name="DemoText" Text="Riavvia come amministratore per applicare i tweak. Nessuna modifica viene scritta senza conferma." Style="{StaticResource FL.Tiny}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <Button x:Name="BtnElevate" Grid.Column="2" Style="{StaticResource FL.PrimaryButton}" Content="Riavvia come admin" Padding="14,7" VerticalAlignment="Center"/>
+                    </Grid>
+                </Border>
+
+                <!-- Pages -->
+                <Grid Grid.Row="2" Margin="28,0,28,20">
+
+                    <!-- ===================== DASHBOARD ===================== -->
+                    <Grid x:Name="PageDashboard">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                            <StackPanel>
+
+                                <Border Style="{StaticResource FL.Hero}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <Grid Width="164" Height="164" VerticalAlignment="Center">
+                                            <Ellipse Width="152" Height="152" Stroke="#242D3C" StrokeThickness="11"/>
+                                            <Ellipse x:Name="HealthArc" Width="152" Height="152" Stroke="{StaticResource AccentBrush}" StrokeThickness="11" StrokeDashCap="Round" RenderTransformOrigin="0.5,0.5">
+                                                <Ellipse.RenderTransform>
+                                                    <RotateTransform Angle="-90"/>
+                                                </Ellipse.RenderTransform>
+                                            </Ellipse>
+                                            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                                <TextBlock x:Name="HealthScore" Text="--" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="40" FontWeight="Bold" HorizontalAlignment="Center"/>
+                                                <TextBlock Text="SU 100" Style="{StaticResource FL.Tiny}" HorizontalAlignment="Center" Margin="0,-2,0,0"/>
+                                            </StackPanel>
+                                        </Grid>
+
+                                        <StackPanel Grid.Column="1" Margin="18,0,22,0" VerticalAlignment="Center">
+                                            <TextBlock Text="SALUTE DEL SISTEMA" Style="{StaticResource FL.Tiny}" FontWeight="SemiBold" Foreground="#A78BFA"/>
+                                            <TextBlock x:Name="HealthGrade" Style="{StaticResource FL.H1}" Text="Analisi in corso" Margin="0,2,0,0"/>
+                                            <TextBlock x:Name="HealthSummary" Style="{StaticResource FL.Muted}" Text="Sto leggendo hardware, driver e impostazioni di Windows." TextWrapping="Wrap" MaxWidth="560" HorizontalAlignment="Left" Margin="0,4,0,0"/>
+                                            <TextBlock x:Name="HeroSpecs" Style="{StaticResource FL.Tiny}" Margin="0,10,0,0" Text="--"/>
+                                            <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                                                <Button x:Name="BtnOptimizeHero" Style="{StaticResource FL.PrimaryButton}" Content="Ottimizza ora"/>
+                                                <Button x:Name="BtnReportHero" Style="{StaticResource FL.GhostButton}" Content="Vedi report" Margin="8,0,0,0"/>
+                                            </StackPanel>
+                                        </StackPanel>
+
+                                        <StackPanel Grid.Column="2" Width="252" VerticalAlignment="Center">
+                                            <TextBlock Text="PRIORITA" Style="{StaticResource FL.Tiny}" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                                            <ItemsControl x:Name="HeroOpportunities">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Border Style="{StaticResource FL.SoftCard}" Padding="10" Margin="0,0,0,6">
+                                                            <StackPanel>
+                                                                <TextBlock Text="{Binding Title}" FontSize="12" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                                                <TextBlock Text="{Binding Detail}" Style="{StaticResource FL.Tiny}" TextWrapping="Wrap" MaxHeight="32" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+                                                            </StackPanel>
+                                                        </Border>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                            <TextBlock x:Name="HeroPriorityEmpty" Text="Nessuna priorita: il PC e gia in forma." Style="{StaticResource FL.Tiny}" Visibility="Collapsed"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+
+                                <UniformGrid Columns="4" Margin="0,14,0,0">
+                                    <Border Style="{StaticResource FL.Card}" Padding="16" Margin="0,0,12,0">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="38"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Border Width="34" Height="34" CornerRadius="10" Background="#1A1733" VerticalAlignment="Top">
+                                                <TextBlock Text="&#xE950;" Style="{StaticResource FL.Icon}" Foreground="#A78BFA" FontSize="14"/>
+                                            </Border>
+                                            <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                                                <TextBlock x:Name="StatCPU" Style="{StaticResource FL.H3}" Text="CPU" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock x:Name="StatCPUSub" Style="{StaticResource FL.Tiny}" Text="--" Margin="0,2,0,0"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                    <Border Style="{StaticResource FL.Card}" Padding="16" Margin="0,0,12,0">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="38"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Border Width="34" Height="34" CornerRadius="10" Background="#10242A" VerticalAlignment="Top">
+                                                <TextBlock Text="&#xE7F4;" Style="{StaticResource FL.Icon}" Foreground="{StaticResource CyanBrush}" FontSize="14"/>
+                                            </Border>
+                                            <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                                                <TextBlock x:Name="StatGPU" Style="{StaticResource FL.H3}" Text="GPU" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock x:Name="StatGPUSub" Style="{StaticResource FL.Tiny}" Text="--" Margin="0,2,0,0"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                    <Border Style="{StaticResource FL.Card}" Padding="16" Margin="0,0,12,0">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="38"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Border Width="34" Height="34" CornerRadius="10" Background="#12261F" VerticalAlignment="Top">
+                                                <TextBlock Text="&#xE9D9;" Style="{StaticResource FL.Icon}" Foreground="{StaticResource SuccessBrush}" FontSize="14"/>
+                                            </Border>
+                                            <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                                                <TextBlock x:Name="StatRAM" Style="{StaticResource FL.H3}" Text="RAM" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock x:Name="StatRAMSub" Style="{StaticResource FL.Tiny}" Text="--" Margin="0,2,0,0"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                    <Border Style="{StaticResource FL.Card}" Padding="16">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="38"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Border Width="34" Height="34" CornerRadius="10" Background="#2A2012" VerticalAlignment="Top">
+                                                <TextBlock Text="&#xE7C3;" Style="{StaticResource FL.Icon}" Foreground="{StaticResource WarningBrush}" FontSize="14"/>
+                                            </Border>
+                                            <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                                                <TextBlock x:Name="StatStorage" Style="{StaticResource FL.H3}" Text="Storage" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock x:Name="StatStorageSub" Style="{StaticResource FL.Tiny}" Text="--" Margin="0,2,0,0"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </UniformGrid>
+
+                                <Grid Margin="0,14,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="1.45*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Border Style="{StaticResource FL.Card}" Margin="0,0,14,0">
+                                        <StackPanel>
+                                            <Grid>
+                                                <TextBlock Text="Raccomandazioni" Style="{StaticResource FL.H2}"/>
+                                                <TextBlock x:Name="OpportunityCount" Style="{StaticResource FL.Tiny}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                            </Grid>
+                                            <ItemsControl x:Name="RecList" Margin="0,10,0,0">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Border Style="{StaticResource FL.SoftCard}" Padding="12" Margin="0,0,0,7">
+                                                            <Grid>
+                                                                <Grid.ColumnDefinitions>
+                                                                    <ColumnDefinition Width="30"/>
+                                                                    <ColumnDefinition Width="*"/>
+                                                                    <ColumnDefinition Width="Auto"/>
+                                                                </Grid.ColumnDefinitions>
+                                                                <Border Width="26" Height="26" CornerRadius="8" Background="#1A1733" VerticalAlignment="Top">
+                                                                    <TextBlock Text="&#xE7BA;" Style="{StaticResource FL.Icon}" FontSize="12" Foreground="{StaticResource WarningBrush}"/>
+                                                                </Border>
+                                                                <StackPanel Grid.Column="1" Margin="10,0,8,0">
+                                                                    <TextBlock Text="{Binding Title}" FontSize="12.5" FontWeight="SemiBold"/>
+                                                                    <TextBlock Text="{Binding Detail}" Style="{StaticResource FL.Tiny}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                                                </StackPanel>
+                                                                <Button Grid.Column="2" Content="Vai" Tag="{Binding}" Style="{StaticResource FL.GhostButton}" Padding="10,5" VerticalAlignment="Center"/>
+                                                            </Grid>
+                                                        </Border>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                            <TextBlock x:Name="RecEmpty" Text="Nessuna priorita: il sistema e gia ottimizzato." Style="{StaticResource FL.Tiny}" Visibility="Collapsed" Margin="0,4,0,0"/>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <Border Grid.Column="1" Style="{StaticResource FL.Card}">
+                                        <StackPanel>
+                                            <TextBlock Text="Sistema" Style="{StaticResource FL.H2}"/>
+                                            <Grid Margin="0,10,0,0">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="26"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="&#xE7F8;" Style="{StaticResource FL.Icon}" FontSize="12"/>
+                                                <TextBlock Grid.Column="1" Text="Windows" Style="{StaticResource FL.Muted}"/>
+                                                <TextBlock Grid.Column="2" x:Name="SysOS" Style="{StaticResource FL.Tiny}" Foreground="{StaticResource TextBrush}"/>
+                                            </Grid>
+                                            <Grid Margin="0,7,0,0">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="26"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="&#xE7F4;" Style="{StaticResource FL.Icon}" FontSize="12"/>
+                                                <TextBlock Grid.Column="1" Text="Display" Style="{StaticResource FL.Muted}"/>
+                                                <TextBlock Grid.Column="2" x:Name="SysDisplay" Style="{StaticResource FL.Tiny}" Foreground="{StaticResource TextBrush}"/>
+                                            </Grid>
+                                            <Grid Margin="0,7,0,0">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="26"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="&#xE945;" Style="{StaticResource FL.Icon}" FontSize="12"/>
+                                                <TextBlock Grid.Column="1" Text="Energia" Style="{StaticResource FL.Muted}"/>
+                                                <TextBlock Grid.Column="2" x:Name="SysPower" Style="{StaticResource FL.Tiny}" Foreground="{StaticResource TextBrush}" TextTrimming="CharacterEllipsis" MaxWidth="150"/>
+                                            </Grid>
+                                            <Grid Margin="0,7,0,0">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="26"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="&#xE823;" Style="{StaticResource FL.Icon}" FontSize="12"/>
+                                                <TextBlock Grid.Column="1" Text="Timer" Style="{StaticResource FL.Muted}"/>
+                                                <TextBlock Grid.Column="2" x:Name="SysTimer" Style="{StaticResource FL.Tiny}" Foreground="{StaticResource TextBrush}"/>
+                                            </Grid>
+                                            <Grid Margin="0,7,0,0">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="26"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="&#xE8D7;" Style="{StaticResource FL.Icon}" FontSize="12"/>
+                                                <TextBlock Grid.Column="1" Text="Giochi" Style="{StaticResource FL.Muted}"/>
+                                                <TextBlock Grid.Column="2" x:Name="SysGames" Style="{StaticResource FL.Tiny}" Foreground="{StaticResource TextBrush}"/>
+                                            </Grid>
+                                            <Border Style="{StaticResource FL.Divider}"/>
+                                            <TextBlock x:Name="SysNote" Style="{StaticResource FL.Tiny}" TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                    </Border>
+                                </Grid>
+
+                                <Grid Margin="0,14,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Border Style="{StaticResource FL.Card}" Margin="0,0,14,0">
+                                        <StackPanel>
+                                            <Grid>
+                                                <TextBlock Text="Giochi rilevati" Style="{StaticResource FL.H2}"/>
+                                                <TextBlock x:Name="GamesCount" Style="{StaticResource FL.Tiny}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                            </Grid>
+                                            <ItemsControl x:Name="GamesList" Margin="0,8,0,0">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Border Style="{StaticResource FL.SoftCard}" Padding="10" Margin="0,0,0,6">
+                                                            <Grid>
+                                                                <Grid.ColumnDefinitions>
+                                                                    <ColumnDefinition Width="28"/>
+                                                                    <ColumnDefinition Width="*"/>
+                                                                    <ColumnDefinition Width="Auto"/>
+                                                                </Grid.ColumnDefinitions>
+                                                                <Border Width="24" Height="24" CornerRadius="7" Background="#1A1733">
+                                                                    <TextBlock Text="&#xE7FC;" Style="{StaticResource FL.Icon}" FontSize="11" Foreground="#A78BFA"/>
+                                                                </Border>
+                                                                <StackPanel Grid.Column="1" Margin="9,0,0,0">
+                                                                    <TextBlock Text="{Binding Name}" FontSize="12" FontWeight="SemiBold"/>
+                                                                    <TextBlock Text="{Binding Launcher}" Style="{StaticResource FL.Tiny}"/>
+                                                                </StackPanel>
+                                                                <Border Grid.Column="2" Style="{StaticResource FL.Pill}" Background="#12261F" VerticalAlignment="Center">
+                                                                    <TextBlock Text="{Binding Badge}" FontSize="9.5" FontWeight="Bold" Foreground="{StaticResource SuccessBrush}"/>
+                                                                </Border>
+                                                            </Grid>
+                                                        </Border>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                            <TextBlock x:Name="GamesEmpty" Text="Nessun gioco rilevato. Installa un gioco da Steam, Epic, Riot o Battle.net." Style="{StaticResource FL.Tiny}" Visibility="Collapsed" Margin="0,4,0,0"/>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <Border Grid.Column="1" Style="{StaticResource FL.Card}">
+                                        <StackPanel>
+                                            <TextBlock Text="Sicurezza e protezioni" Style="{StaticResource FL.H2}"/>
+                                            <Grid Margin="0,10,0,0">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="26"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="&#xE83D;" Style="{StaticResource FL.Icon}" FontSize="12"/>
+                                                <TextBlock Grid.Column="1" Text="Antivirus" Style="{StaticResource FL.Muted}"/>
+                                                <TextBlock Grid.Column="2" x:Name="SecAV" Style="{StaticResource FL.Tiny}" Foreground="{StaticResource SuccessBrush}"/>
+                                            </Grid>
+                                            <Grid Margin="0,7,0,0">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="26"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="&#xE72E;" Style="{StaticResource FL.Icon}" FontSize="12"/>
+                                                <TextBlock Grid.Column="1" Text="VBS / HVCI" Style="{StaticResource FL.Muted}"/>
+                                                <TextBlock Grid.Column="2" x:Name="SecVBS" Style="{StaticResource FL.Tiny}" Foreground="{StaticResource TextBrush}"/>
+                                            </Grid>
+                                            <Grid Margin="0,7,0,0">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="26"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="&#xE8D7;" Style="{StaticResource FL.Icon}" FontSize="12"/>
+                                                <TextBlock Grid.Column="1" Text="Secure Boot" Style="{StaticResource FL.Muted}"/>
+                                                <TextBlock Grid.Column="2" x:Name="SecSB" Style="{StaticResource FL.Tiny}" Foreground="{StaticResource TextBrush}"/>
+                                            </Grid>
+                                            <Grid Margin="0,7,0,0">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="26"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="&#xE9D9;" Style="{StaticResource FL.Icon}" FontSize="12"/>
+                                                <TextBlock Grid.Column="1" Text="XMP / EXPO" Style="{StaticResource FL.Muted}"/>
+                                                <TextBlock Grid.Column="2" x:Name="SecXMP" Style="{StaticResource FL.Tiny}" Foreground="{StaticResource TextBrush}"/>
+                                            </Grid>
+                                            <Border Style="{StaticResource FL.Divider}"/>
+                                            <TextBlock x:Name="SecNote" Style="{StaticResource FL.Tiny}" TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                    </Border>
+                                </Grid>
+
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Grid>
+
+                    <!-- ===================== OPTIMIZE ===================== -->
+                    <Grid x:Name="PageOptimize" Visibility="Collapsed">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,12">
+                                    <TextBlock Text="Profili di ottimizzazione" Style="{StaticResource FL.H2}"/>
+                                    <CheckBox x:Name="ChkRestorePoint" Style="{StaticResource FL.CheckBox}" Content="Crea un punto di ripristino prima di applicare" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                </Grid>
+                                <ItemsControl x:Name="ProfileList">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <WrapPanel/>
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Width="310" MinHeight="196" Padding="16" Margin="0,0,12,12">
+                                                <Border.Style>
+                                                    <Style TargetType="Border" BasedOn="{StaticResource FL.Card}">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Selected}" Value="True">
+                                                                <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                                                                <Setter Property="Background" Value="#161B28"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+                                                <Grid>
+                                                    <Grid.RowDefinitions>
+                                                        <RowDefinition Height="Auto"/>
+                                                        <RowDefinition Height="*"/>
+                                                        <RowDefinition Height="Auto"/>
+                                                    </Grid.RowDefinitions>
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="34"/>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <Border Width="30" Height="30" CornerRadius="9" Background="#1A1733">
+                                                            <TextBlock Text="&#xE768;" Style="{StaticResource FL.Icon}" FontSize="13" Foreground="#A78BFA"/>
+                                                        </Border>
+                                                        <TextBlock Grid.Column="1" Text="{Binding Name}" Style="{StaticResource FL.H3}" VerticalAlignment="Center" Margin="9,0,0,0"/>
+                                                        <Border Grid.Column="2" Style="{StaticResource FL.Pill}" Background="#12261F" VerticalAlignment="Center" Visibility="{Binding RecommendedVisibility}">
+                                                            <TextBlock Text="CONSIGLIATO" FontSize="8.5" FontWeight="Bold" Foreground="{StaticResource SuccessBrush}"/>
+                                                        </Border>
+                                                    </Grid>
+                                                    <StackPanel Grid.Row="1" Margin="0,9,0,0">
+                                                        <TextBlock Text="{Binding Tagline}" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource CyanBrush}" TextWrapping="Wrap"/>
+                                                        <TextBlock Text="{Binding Description}" Style="{StaticResource FL.Tiny}" TextWrapping="Wrap" Margin="0,5,0,0" MaxHeight="56" TextTrimming="CharacterEllipsis"/>
+                                                        <TextBlock Text="{Binding CountText}" Style="{StaticResource FL.Tiny}" Margin="0,7,0,0"/>
+                                                    </StackPanel>
+                                                    <Grid Grid.Row="2" Margin="0,10,0,0">
+                                                        <TextBlock Text="{Binding RiskText}" Style="{StaticResource FL.Tiny}" VerticalAlignment="Center"/>
+                                                        <Button Content="Seleziona" Tag="{Binding}" Style="{StaticResource FL.GhostButton}" HorizontalAlignment="Right" Padding="12,5"/>
+                                                    </Grid>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                                <Border Style="{StaticResource FL.Card}" Margin="0,2,0,0">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <TextBlock x:Name="ProfileSelectedName" Style="{StaticResource FL.H2}" Text="Seleziona un profilo"/>
+                                            <TextBlock x:Name="ProfileSelectedDesc" Style="{StaticResource FL.Muted}" TextWrapping="Wrap" MaxWidth="760" HorizontalAlignment="Left" Margin="0,4,0,0"/>
+                                            <TextBlock x:Name="ProfileSelectedCount" Style="{StaticResource FL.Tiny}" Margin="0,6,0,0"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <Button x:Name="BtnApplyProfile" Style="{StaticResource FL.PrimaryButton}" Content="Applica profilo" Padding="22,12"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+
+                                <Border Style="{StaticResource FL.Card}" Margin="0,14,0,0">
+                                    <StackPanel>
+                                        <Grid>
+                                            <TextBlock Text="Cosa verra applicato" Style="{StaticResource FL.H2}"/>
+                                            <TextBlock x:Name="ProfileDetailCount" Style="{StaticResource FL.Tiny}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                        </Grid>
+                                        <ItemsControl x:Name="ProfileDetailList" Margin="0,10,0,0">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Grid Margin="0,0,0,7">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="24"/>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <TextBlock Text="&#xE73E;" Style="{StaticResource FL.Icon}" FontSize="11" Foreground="{StaticResource SuccessBrush}"/>
+                                                        <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="12.5" Margin="6,0,0,0"/>
+                                                        <TextBlock Grid.Column="2" Text="{Binding CategoryName}" Style="{StaticResource FL.Tiny}"/>
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Grid>
+
+                    <!-- ===================== TWEAKS ===================== -->
+                    <Grid x:Name="PageTweaks" Visibility="Collapsed">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid Width="320" HorizontalAlignment="Left">
+                                    <TextBox x:Name="TweakSearch" Style="{StaticResource FL.TextBox}"/>
+                                    <TextBlock x:Name="TweakSearchHint" Text="Cerca per nome, ID o tag..." Style="{StaticResource FL.Tiny}" Margin="13,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                                </Grid>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <CheckBox x:Name="ChkSelectAll" Style="{StaticResource FL.CheckBox}" Content="Seleziona visibili" Margin="0,0,12,0"/>
+                                    <Button x:Name="BtnApplySelected" Style="{StaticResource FL.PrimaryButton}" Content="Applica selezionati"/>
+                                    <Button x:Name="BtnRestoreSelected" Style="{StaticResource FL.GhostButton}" Content="Ripristina" Margin="8,0,0,0"/>
+                                </StackPanel>
+                            </Grid>
+                            <WrapPanel x:Name="CategoryChips" Margin="0,12,0,0"/>
+                            <WrapPanel x:Name="StatusChips" Margin="0,2,0,0"/>
+                            <Grid Margin="0,4,0,8">
+                                <TextBlock x:Name="TweakCount" Style="{StaticResource FL.Tiny}"/>
+                                <TextBlock Text="Ogni modifica e registrata e reversibile dalla pagina Ripristino." Style="{StaticResource FL.Tiny}" HorizontalAlignment="Right"/>
+                            </Grid>
+                        </StackPanel>
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                            <ItemsControl x:Name="TweakList">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Style="{StaticResource FL.SoftCard}" Padding="14" Margin="0,0,0,8">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <CheckBox x:Name="Sel" Style="{StaticResource FL.CheckBox}" Tag="{Binding}" IsChecked="{Binding Selected, Mode=OneWay}" VerticalAlignment="Top" Margin="0,2,10,0"/>
+                                                <StackPanel Grid.Column="1">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <TextBlock Text="{Binding Name}" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                                        <Border x:Name="StatusPill" Style="{StaticResource FL.Pill}" Margin="8,0,0,0" VerticalAlignment="Center">
+                                                            <TextBlock x:Name="StatusText" Text="{Binding StatusLabel}" FontSize="9.5" FontWeight="Bold" Foreground="{StaticResource MutedBrush}"/>
+                                                        </Border>
+                                                        <Border Style="{StaticResource FL.Tag}" Margin="8,0,0,0" VerticalAlignment="Center">
+                                                            <TextBlock Text="{Binding RiskLabel}" FontSize="9.5" FontWeight="SemiBold" Foreground="{StaticResource MutedBrush}"/>
+                                                        </Border>
+                                                    </StackPanel>
+                                                    <TextBlock Text="{Binding Desc}" Style="{StaticResource FL.Muted}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                                    <TextBlock Text="{Binding Detail}" Style="{StaticResource FL.Mono}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                                    <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                                        <TextBlock Text="{Binding ImpactText}" Style="{StaticResource FL.Tiny}" Foreground="{StaticResource CyanBrush}"/>
+                                                        <TextBlock Text="  |  " Style="{StaticResource FL.Tiny}"/>
+                                                        <TextBlock Text="{Binding CategoryName}" Style="{StaticResource FL.Tiny}"/>
+                                                        <TextBlock Text="  |  " Style="{StaticResource FL.Tiny}"/>
+                                                        <TextBlock Text="{Binding RebootText}" Style="{StaticResource FL.Tiny}"/>
+                                                    </StackPanel>
+                                                </StackPanel>
+                                                <StackPanel Grid.Column="2" VerticalAlignment="Top" Margin="10,0,0,0">
+                                                    <Button x:Name="BtnAction" Content="Applica" Tag="{Binding}" Style="{StaticResource FL.GhostButton}" Padding="12,6"/>
+                                                    <Button x:Name="BtnWhy" Content="Perche" Tag="{Binding}" Style="{StaticResource FL.GhostButton}" Padding="12,6" Margin="0,6,0,0"/>
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
+                                        <DataTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding Status}" Value="applied">
+                                                <Setter TargetName="StatusPill" Property="Background" Value="#12261F"/>
+                                                <Setter TargetName="StatusText" Property="Foreground" Value="{StaticResource SuccessBrush}"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Status}" Value="partial">
+                                                <Setter TargetName="StatusPill" Property="Background" Value="#2A2012"/>
+                                                <Setter TargetName="StatusText" Property="Foreground" Value="{StaticResource WarningBrush}"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Status}" Value="unknown">
+                                                <Setter TargetName="StatusPill" Property="Background" Value="#2A2012"/>
+                                                <Setter TargetName="StatusText" Property="Foreground" Value="{StaticResource WarningBrush}"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Status}" Value="unavailable">
+                                                <Setter TargetName="StatusPill" Property="Background" Value="#1A2230"/>
+                                                <Setter TargetName="StatusText" Property="Foreground" Value="{StaticResource MutedBrush}"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Applied}" Value="True">
+                                                <Setter TargetName="BtnAction" Property="Content" Value="Ripristina"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Available}" Value="False">
+                                                <Setter TargetName="BtnAction" Property="IsEnabled" Value="False"/>
+                                                <Setter TargetName="BtnAction" Property="Content" Value="Non disp."/>
+                                            </DataTrigger>
+                                        </DataTemplate.Triggers>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
+
+                    <!-- ===================== CLEANUP ===================== -->
+                    <Grid x:Name="PageCleanup" Visibility="Collapsed">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                            <StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="1.4*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Border Style="{StaticResource FL.Card}" Margin="0,0,14,0">
+                                        <StackPanel>
+                                            <TextBlock Text="Spazio su disco" Style="{StaticResource FL.H2}"/>
+                                            <TextBlock x:Name="StorageFree" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="30" FontWeight="SemiBold" Margin="0,4,0,0" Text="--"/>
+                                            <TextBlock x:Name="StorageDetail" Style="{StaticResource FL.Tiny}" Text="--"/>
+                                            <ProgressBar x:Name="StorageBar" Style="{StaticResource FL.Progress}" Maximum="100" Value="0" Margin="0,10,0,0"/>
+                                            <TextBlock x:Name="StoragePath" Style="{StaticResource FL.Tiny}" Margin="0,6,0,0"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Grid.Column="1" Style="{StaticResource FL.Card}">
+                                        <StackPanel>
+                                            <TextBlock Text="Recuperabile" Style="{StaticResource FL.H2}"/>
+                                            <TextBlock x:Name="CleanupTotal" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="30" FontWeight="SemiBold" Foreground="{StaticResource SuccessBrush}" Margin="0,4,0,0" Text="--"/>
+                                            <TextBlock Text="File temporanei, cache e cestino. Nessun file personale." Style="{StaticResource FL.Tiny}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                                            <Button x:Name="BtnRefreshCleanup" Style="{StaticResource FL.GhostButton}" Content="Rianalizza" HorizontalAlignment="Left" Margin="0,10,0,0" Padding="12,6"/>
+                                        </StackPanel>
+                                    </Border>
+                                </Grid>
+
+                                <Border Style="{StaticResource FL.Card}" Margin="0,14,0,0">
+                                    <StackPanel>
+                                        <Grid>
+                                            <TextBlock Text="Pulizia file" Style="{StaticResource FL.H2}"/>
+                                            <TextBlock x:Name="CleanupHint" Style="{StaticResource FL.Tiny}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                        </Grid>
+                                        <ItemsControl x:Name="CleanupList" Margin="0,10,0,0">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Border Style="{StaticResource FL.SoftCard}" Padding="12" Margin="0,0,0,6">
+                                                        <Grid>
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="Auto"/>
+                                                                <ColumnDefinition Width="*"/>
+                                                                <ColumnDefinition Width="Auto"/>
+                                                            </Grid.ColumnDefinitions>
+                                                            <CheckBox Style="{StaticResource FL.CheckBox}" Tag="{Binding}" IsChecked="{Binding Selected, Mode=OneWay}" VerticalAlignment="Center"/>
+                                                            <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                                                                <TextBlock Text="{Binding Name}" FontSize="12.5" FontWeight="SemiBold"/>
+                                                                <TextBlock Text="{Binding Detail}" Style="{StaticResource FL.Tiny}"/>
+                                                            </StackPanel>
+                                                            <TextBlock Grid.Column="2" Text="{Binding Size}" Style="{StaticResource FL.Mono}" VerticalAlignment="Center"/>
+                                                        </Grid>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                        <Button x:Name="BtnCleanup" Style="{StaticResource FL.PrimaryButton}" Content="Pulisci selezionati" HorizontalAlignment="Left" Margin="0,10,0,0"/>
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Style="{StaticResource FL.Card}" Margin="0,14,0,0">
+                                    <StackPanel>
+                                        <Grid>
+                                            <TextBlock Text="App preinstallate" Style="{StaticResource FL.H2}"/>
+                                            <TextBlock x:Name="AppxCount" Style="{StaticResource FL.Tiny}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                        </Grid>
+                                        <TextBlock Text="Rimozione per l'utente corrente. Puoi reinstallare tutto dallo Store." Style="{StaticResource FL.Tiny}" Margin="0,3,0,0"/>
+                                        <ItemsControl x:Name="AppxList" Margin="0,10,0,0">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Border Style="{StaticResource FL.SoftCard}" Padding="12" Margin="0,0,0,6">
+                                                        <Grid>
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="Auto"/>
+                                                                <ColumnDefinition Width="*"/>
+                                                                <ColumnDefinition Width="Auto"/>
+                                                            </Grid.ColumnDefinitions>
+                                                            <CheckBox Style="{StaticResource FL.CheckBox}" Tag="{Binding}" IsChecked="{Binding Selected, Mode=OneWay}" VerticalAlignment="Center"/>
+                                                            <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                                                                <TextBlock Text="{Binding Name}" FontSize="12.5" FontWeight="SemiBold"/>
+                                                                <TextBlock Text="{Binding Desc}" Style="{StaticResource FL.Tiny}"/>
+                                                            </StackPanel>
+                                                            <Border Grid.Column="2" Style="{StaticResource FL.Pill}" Background="#12261F" VerticalAlignment="Center">
+                                                                <TextBlock Text="Installata" FontSize="9.5" FontWeight="Bold" Foreground="{StaticResource SuccessBrush}"/>
+                                                            </Border>
+                                                        </Grid>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                        <Button x:Name="BtnRemoveAppx" Style="{StaticResource FL.DangerButton}" Content="Rimuovi selezionate" HorizontalAlignment="Left" Margin="0,10,0,0"/>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Grid>
+
+                    <!-- ===================== RESTORE ===================== -->
+                    <Grid x:Name="PageRestore" Visibility="Collapsed">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Cronologia modifiche" Style="{StaticResource FL.H2}"/>
+                                <TextBlock x:Name="RestoreSubtitle" Style="{StaticResource FL.Muted}" Text="Ogni applicazione crea una sessione con backup completi."/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <Button x:Name="BtnRestorePoint" Style="{StaticResource FL.GhostButton}" Content="Crea punto di ripristino"/>
+                                <Button x:Name="BtnRestoreAll" Style="{StaticResource FL.DangerButton}" Content="Ripristina tutto" Margin="8,0,0,0"/>
+                            </StackPanel>
+                        </Grid>
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,12,0,0">
+                            <StackPanel>
+                                <ItemsControl x:Name="SessionList">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Style="{StaticResource FL.Card}" Padding="16" Margin="0,0,0,10">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <StackPanel>
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <TextBlock Text="{Binding name}" FontSize="13.5" FontWeight="SemiBold"/>
+                                                            <Border Style="{StaticResource FL.Pill}" Margin="8,0,0,0" Background="#1A2230">
+                                                                <TextBlock Text="{Binding statusLabel}" FontSize="9.5" FontWeight="Bold" Foreground="{StaticResource MutedBrush}"/>
+                                                            </Border>
+                                                        </StackPanel>
+                                                        <TextBlock Text="{Binding dateText}" Style="{StaticResource FL.Tiny}" Margin="0,3,0,0"/>
+                                                        <TextBlock Text="{Binding countText}" Style="{StaticResource FL.Muted}" Margin="0,6,0,0"/>
+                                                    </StackPanel>
+                                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                                        <Button Content="Cartella" Tag="{Binding}" Style="{StaticResource FL.GhostButton}" Padding="12,6"/>
+                                                        <Button Content="Ripristina" Tag="{Binding}" Style="{StaticResource FL.PrimaryButton}" Padding="14,7" Margin="8,0,0,0"/>
+                                                    </StackPanel>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <Border x:Name="RestoreEmpty" Style="{StaticResource FL.SoftCard}" Visibility="Collapsed" Padding="24">
+                                    <StackPanel HorizontalAlignment="Center">
+                                        <TextBlock Text="&#xE7A7;" Style="{StaticResource FL.Icon}" FontSize="28" Foreground="{StaticResource MutedBrush}"/>
+                                        <TextBlock Text="Nessuna sessione" Style="{StaticResource FL.H3}" HorizontalAlignment="Center" Margin="0,8,0,0"/>
+                                        <TextBlock Text="Quando applichi un profilo o un tweak, qui trovi il backup completo." Style="{StaticResource FL.Tiny}" HorizontalAlignment="Center" Margin="0,3,0,0"/>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Grid>
+
+                    <!-- ===================== INFO ===================== -->
+                    <Grid x:Name="PageInfo" Visibility="Collapsed">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                            <StackPanel>
+                                <Border Style="{StaticResource FL.Card}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Border Width="66" Height="66" CornerRadius="18" Background="{StaticResource LogoBrush}">
+                                            <TextBlock Text="F" FontFamily="Segoe UI Variable Display, Segoe UI" FontWeight="Bold" FontSize="32" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                        <StackPanel Grid.Column="1" Margin="18,0,0,0" VerticalAlignment="Center">
+                                            <TextBlock x:Name="InfoProduct" Style="{StaticResource FL.H1}" Text="FrameLab Pro"/>
+                                            <TextBlock x:Name="InfoTagline" Style="{StaticResource FL.Muted}" Text="Precision tuning for competitive gaming"/>
+                                            <TextBlock x:Name="InfoVersion" Style="{StaticResource FL.Tiny}" Margin="0,4,0,0"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+
+                                <Grid Margin="0,14,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Border Style="{StaticResource FL.Card}" Margin="0,0,14,0">
+                                        <StackPanel>
+                                            <TextBlock Text="Compatibilita" Style="{StaticResource FL.H2}"/>
+                                            <TextBlock Text="Windows 10 2004+ e Windows 11 22H2+ (supporto completo)." Style="{StaticResource FL.Muted}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                                            <TextBlock Text="Intel, AMD e CPU ibride. NVIDIA, AMD e Intel Arc. Laptop e desktop. SSD e HDD." Style="{StaticResource FL.Muted}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                            <TextBlock Text="Rilevamento automatico di giochi, anti-cheat e piano energetico." Style="{StaticResource FL.Muted}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Grid.Column="1" Style="{StaticResource FL.Card}">
+                                        <StackPanel>
+                                            <TextBlock Text="Sicurezza" Style="{StaticResource FL.H2}"/>
+                                            <TextBlock Text="Nessun bcdedit, nessun timer hack, nessun Nagle/TCPNoDelay." Style="{StaticResource FL.Muted}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                                            <TextBlock Text="VBS, HVCI, Defender e Secure Boot non vengono disattivati." Style="{StaticResource FL.Muted}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                            <TextBlock Text="Backup del registro per ogni modifica e ripristino completo." Style="{StaticResource FL.Muted}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                        </StackPanel>
+                                    </Border>
+                                </Grid>
+
+                                <Border Style="{StaticResource FL.Card}" Margin="0,14,0,0">
+                                    <StackPanel>
+                                        <TextBlock Text="Dati e supporto" Style="{StaticResource FL.H2}"/>
+                                        <TextBlock x:Name="InfoPaths" Style="{StaticResource FL.Mono}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                                        <TextBlock Text="Nessuna telemetria. Tutto resta sul tuo PC." Style="{StaticResource FL.Tiny}" Margin="0,6,0,0"/>
+                                        <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                                            <Button x:Name="BtnOpenData" Style="{StaticResource FL.GhostButton}" Content="Apri cartella dati"/>
+                                            <Button x:Name="BtnInfoReport" Style="{StaticResource FL.PrimaryButton}" Content="Esporta report" Margin="8,0,0,0"/>
+                                            <Button x:Name="BtnWebsite" Style="{StaticResource FL.GhostButton}" Content="Sito web" Margin="8,0,0,0"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Grid>
+
+                </Grid>
+            </Grid>
+        </Grid>
+
+        <!-- ===================== Loading overlay ===================== -->
+        <Grid x:Name="LoadingOverlay" Grid.RowSpan="2" Background="#C40A0D12" Visibility="Collapsed" Panel.ZIndex="50">
+            <Border Style="{StaticResource FL.Card}" Width="380" Padding="30" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <StackPanel HorizontalAlignment="Center">
+                    <Ellipse Width="46" Height="46" Stroke="{StaticResource AccentBrush}" StrokeThickness="4" StrokeDashArray="1.2,2.4" StrokeDashCap="Round" RenderTransformOrigin="0.5,0.5" HorizontalAlignment="Center">
+                        <Ellipse.RenderTransform>
+                            <RotateTransform x:Name="SpinnerRotate"/>
+                        </Ellipse.RenderTransform>
+                        <Ellipse.Triggers>
+                            <EventTrigger RoutedEvent="Loaded">
+                                <BeginStoryboard>
+                                    <Storyboard RepeatBehavior="Forever">
+                                        <DoubleAnimation Storyboard.TargetName="SpinnerRotate" Storyboard.TargetProperty="Angle" From="0" To="360" Duration="0:0:1.1"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </EventTrigger>
+                        </Ellipse.Triggers>
+                    </Ellipse>
+                    <TextBlock x:Name="LoadingText" Style="{StaticResource FL.H3}" HorizontalAlignment="Center" Margin="0,16,0,0" Text="Analisi in corso"/>
+                    <TextBlock Text="FrameLab non modifica nulla finche non confermi." Style="{StaticResource FL.Tiny}" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- ===================== Modal ===================== -->
+        <Grid x:Name="ModalOverlay" Grid.RowSpan="2" Background="#C40A0D12" Visibility="Collapsed" Panel.ZIndex="60">
+            <Border Style="{StaticResource FL.Card}" Width="580" MaxHeight="640" Padding="24" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock x:Name="ModalTitle" Style="{StaticResource FL.H2}" Text="Conferma"/>
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,10,0,0">
+                        <StackPanel>
+                            <TextBlock x:Name="ModalBody" Style="{StaticResource FL.Muted}" TextWrapping="Wrap"/>
+                            <ItemsControl x:Name="ModalList" Margin="0,10,0,0">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding}" Style="{StaticResource FL.Tiny}" Margin="0,0,0,4"/>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </ScrollViewer>
+                    <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+                        <Button x:Name="BtnModalSecondary" Style="{StaticResource FL.GhostButton}" Content="Annulla"/>
+                        <Button x:Name="BtnModalPrimary" Style="{StaticResource FL.PrimaryButton}" Content="Conferma" Margin="8,0,0,0"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- ===================== Toast ===================== -->
+        <Border x:Name="ToastPanel" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,28,28" Background="{StaticResource Surface3Brush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="14,10" Visibility="Collapsed" Panel.ZIndex="70" MaxWidth="460">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock x:Name="ToastIcon" Text="&#xE73E;" Style="{StaticResource FL.Icon}" Foreground="{StaticResource SuccessBrush}" FontSize="13"/>
+                <TextBlock x:Name="ToastText" FontSize="12.5" TextWrapping="Wrap" Margin="8,0,0,0" VerticalAlignment="Center"/>
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

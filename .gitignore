@@ -1,0 +1,10 @@
+# Build staging
+dist/stage/
+
+# Local logs and OS files
+*.log
+Thumbs.db
+desktop.ini
+
+# Marketing screenshots contain local paths; add sanitized ones manually
+screenshots/

@@ -1,0 +1,16 @@
+{
+  "name": "FrameLab",
+  "product": "FrameLab Pro",
+  "version": "2.0.0",
+  "tagline": "Precision tuning for competitive gaming",
+  "website": "https://framelab.pro",
+  "installUrl": "https://framelab.pro/win",
+  "supportEmail": "support@framelab.pro",
+  "publisher": "FrameLab",
+  "copyright": "(c) 2026 FrameLab",
+  "license": "Commercial",
+  "colors": {
+    "accent": "#7C5CFF",
+    "accent2": "#22D3EE"
+  }
+}
